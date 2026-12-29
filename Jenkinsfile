@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -13,6 +14,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout Source Code') {
             steps {
                 checkout scm
@@ -51,15 +53,21 @@ pipeline {
                         passwordVariable: 'DOCKER_TOKEN'
                     )
                 ]) {
-                    powershell '''
-                        $env:DOCKER_TOKEN | docker login -u $env:DOCKER_USERNAME --password-stdin
-                        if ($LASTEXITCODE -ne 0) {
-                            exit $LASTEXITCODE
-                        }
-                    '''
+                    bat '''
+                        @echo off
 
-                    bat 'docker push %DOCKER_IMAGE%:%IMAGE_TAG%'
-                    bat 'docker push %DOCKER_IMAGE%:latest'
+                        powershell -NoProfile -NonInteractive -Command "$env:DOCKER_TOKEN.Trim() | docker login --username $env:DOCKER_USERNAME.Trim() --password-stdin; exit $LASTEXITCODE"
+
+                        if errorlevel 1 exit /b 1
+
+                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+
+                        if errorlevel 1 exit /b 1
+
+                        docker push %DOCKER_IMAGE%:latest
+
+                        if errorlevel 1 exit /b 1
+                    '''
                 }
             }
         }
@@ -79,3 +87,4 @@ pipeline {
         }
     }
 }
+
