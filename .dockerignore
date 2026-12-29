@@ -1,0 +1,14 @@
+**/node_modules
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/credentials
+**/.aws
+.git
+.gitignore
+screenshots
+architecture
+README.md
+**/coverage
