@@ -1,15 +1,22 @@
 cd D:\Cloud-DevOps-Portfolio\Project-2-CICD-Pipeline
 
-$file = ".\app\public\index.html"
+git restore --source=d983bd8d16548f7c9fe896d069c30b32a7138b11 -- app/public/index.html
 
-$content = Get-Content $file -Raw
+if ($LASTEXITCODE -ne 0) {
+    throw "Restore failed"
+}
+
+$file = (Resolve-Path ".\app\public\index.html").Path
+
+$content = [System.IO.File]::ReadAllText($file)
 
 $content = $content.Replace('fetch("/api/info"', 'fetch("./api/info"')
-
 $content = $content.Replace('fetch("/health"', 'fetch("./health"')
 
-Set-Content -Path $file -Value $content -Encoding utf8
+if (-not $content.Contains("DevOps Deployment Dashboard")) {
+    throw "Dashboard heading missing"
+}
 
-Select-String -Path $file -Pattern 'fetch\('
+[System.IO.File]::WriteAllText($file, $content, [System.Text.UTF8Encoding]::new($false))
 
-git diff -- app/public/index.html
+code $file
